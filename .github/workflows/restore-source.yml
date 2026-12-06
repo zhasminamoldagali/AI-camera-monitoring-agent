@@ -1,0 +1,67 @@
+name: Restore source and validate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Restore project files
+        run: |
+          set -euo pipefail
+          cp README.md /tmp/portfolio-readme.md
+          cat bootstrap/part-*.txt | base64 --decode > /tmp/project-source.tar.xz
+          mkdir -p /tmp/project-source
+          tar -xJf /tmp/project-source.tar.xz -C /tmp/project-source
+          cp -a /tmp/project-source/. .
+          cp /tmp/portfolio-readme.md README.md
+          python - <<'PY'
+          import gzip
+          from pathlib import Path
+          archive = Path("data/camera_monitoring.sqlite3.gz")
+          database = Path("data/camera_monitoring.sqlite3")
+          if archive.exists():
+              database.write_bytes(gzip.decompress(archive.read_bytes()))
+              archive.unlink()
+          PY
+          printf '\n# Keep the safe environment template in version control\n!.env.example\n' >> .gitignore
+          rm -rf bootstrap
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt httpx
+
+      - name: Run unit tests
+        run: python -m unittest discover -s backend/tests -t backend -v
+
+      - name: Commit restored source tree
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git add -f .env.example
+          if git diff --cached --quiet; then
+            echo "No repository changes to commit."
+          else
+            git commit -m "Restore AI camera monitoring agent source tree"
+            git push
+          fi
