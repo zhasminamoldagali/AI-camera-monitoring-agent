@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Агент мониторинга камер</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Агент мониторинга камер</h1>
+    <button id="new-chat" class="secondary" type="button">Новый чат</button>
+  </header>
+
+  <main id="messages" class="messages" aria-live="polite">
+    <div id="empty" class="empty">
+      <p>Спросите о камерах, замерах, инцидентах, участках или проектах.</p>
+      <p class="hint">Например: «Какие камеры сейчас недоступны?»</p>
+    </div>
+  </main>
+
+  <form id="chat-form" class="composer">
+    <textarea id="question" rows="1" placeholder="Введите вопрос…" required></textarea>
+    <button id="send" type="submit">Отправить</button>
+  </form>
+
+  <script src="app.js"></script>
+</body>
+</html>
