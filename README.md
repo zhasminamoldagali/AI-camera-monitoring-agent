@@ -94,6 +94,6 @@ Example request:
 
 - backend/ — FastAPI application, agent, tools and tests.
 - frontend/ — browser chat client and Nginx configuration.
-- data/ — compressed synthetic SQLite fixture.
+- data/ — synthetic SQLite demo database.
 - scripts/ — CLI chat and database restoration utility.
 - docker-compose.yaml — local multi-container setup.
