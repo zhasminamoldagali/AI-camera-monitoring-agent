@@ -37,6 +37,7 @@ jobs:
           PY
           printf '\n# Keep the safe environment template in version control\n!.env.example\n' >> .gitignore
           rm -rf bootstrap bundle
+          rm -f .github/workflows/tests.yml
 
       - name: Set up Python
         uses: actions/setup-python@v5
