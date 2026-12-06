@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           cp README.md /tmp/portfolio-readme.md
-          cat bootstrap/part-*.txt | base64 --decode > /tmp/project-source.tar.xz
+          cat bundle/part-*.txt | base64 --decode > /tmp/project-source.tar.xz
           mkdir -p /tmp/project-source
           tar -xJf /tmp/project-source.tar.xz -C /tmp/project-source
           cp -a /tmp/project-source/. .
@@ -36,7 +36,7 @@ jobs:
               archive.unlink()
           PY
           printf '\n# Keep the safe environment template in version control\n!.env.example\n' >> .gitignore
-          rm -rf bootstrap
+          rm -rf bootstrap bundle
 
       - name: Set up Python
         uses: actions/setup-python@v5
